@@ -612,34 +612,88 @@ fn macos_locale_candidates(locale: Option<&str>) -> Vec<String> {
     deduped
 }
 
+/// Localized bundle names from `InfoPlist.loctable`, where Apple's own apps keep every
+/// locale in one property list instead of per-locale `InfoPlist.strings` files.
+#[cfg(target_os = "macos")]
+fn read_macos_loctable_name(loctable: &Path, locale: &str) -> Option<String> {
+    use objc2::runtime::{AnyClass, AnyObject};
+    let path = CString::new(loctable.to_string_lossy().as_bytes()).ok()?;
+    let locale = CString::new(locale).ok()?;
+    objc2::rc::autoreleasepool(|_| unsafe {
+        let string_cls = AnyClass::get(c"NSString")?;
+        let dictionary_cls = AnyClass::get(c"NSDictionary")?;
+        let ns_string = |value: &CStr| -> *mut AnyObject {
+            objc2::msg_send![string_cls, stringWithUTF8String: value.as_ptr()]
+        };
+        let is_kind = |object: *mut AnyObject, class: &AnyClass| -> bool {
+            !object.is_null() && objc2::msg_send![object, isKindOfClass: class]
+        };
+        let ns_path = ns_string(&path);
+        let ns_locale = ns_string(&locale);
+        if ns_path.is_null() || ns_locale.is_null() {
+            return None;
+        }
+        let table: *mut AnyObject =
+            objc2::msg_send![dictionary_cls, dictionaryWithContentsOfFile: ns_path];
+        if table.is_null() {
+            return None;
+        }
+        let strings: *mut AnyObject = objc2::msg_send![table, objectForKey: ns_locale];
+        if !is_kind(strings, dictionary_cls) {
+            return None;
+        }
+        [c"CFBundleDisplayName", c"CFBundleName"]
+            .into_iter()
+            .find_map(|key| {
+                let value: *mut AnyObject =
+                    objc2::msg_send![strings, objectForKey: ns_string(key)];
+                if !is_kind(value, string_cls) {
+                    return None;
+                }
+                let utf8: *const std::ffi::c_char = objc2::msg_send![value, UTF8String];
+                if utf8.is_null() {
+                    return None;
+                }
+                let name = CStr::from_ptr(utf8).to_string_lossy().trim().to_string();
+                (!name.is_empty()).then_some(name)
+            })
+    })
+}
+
+/// The legacy per-locale `InfoPlist.strings`, still used by most third-party apps.
+fn read_macos_strings_name(strings: &Path) -> Option<String> {
+    let bytes = fs::read(strings).ok()?;
+    if bytes.starts_with(b"bplist") {
+        #[cfg(target_os = "macos")]
+        {
+            let xml = convert_binary_plist_to_xml_native(&bytes)?;
+            return parse_plist_string(&xml, "CFBundleDisplayName")
+                .or_else(|| parse_plist_string(&xml, "CFBundleName"));
+        }
+        #[cfg(not(target_os = "macos"))]
+        return None;
+    }
+    let raw = decode_text_file(&bytes);
+    parse_apple_strings_value(&raw, "CFBundleDisplayName")
+        .or_else(|| parse_apple_strings_value(&raw, "CFBundleName"))
+}
+
 fn read_macos_localized_bundle_name(path: &Path, locale: Option<&str>) -> Option<String> {
     let resources = path.join("Contents").join("Resources");
-    for candidate in macos_locale_candidates(locale) {
-        let strings = resources
-            .join(format!("{}.lproj", candidate))
-            .join("InfoPlist.strings");
-        let Ok(bytes) = fs::read(strings) else {
-            continue;
-        };
-        if bytes.starts_with(b"bplist") {
-            #[cfg(target_os = "macos")]
-            if let Some(xml) = convert_binary_plist_to_xml_native(&bytes) {
-                if let Some(name) = parse_plist_string(&xml, "CFBundleDisplayName")
-                    .or_else(|| parse_plist_string(&xml, "CFBundleName"))
-                {
-                    return Some(name);
-                }
-            }
-            continue;
-        }
-        let raw = decode_text_file(&bytes);
-        if let Some(name) = parse_apple_strings_value(&raw, "CFBundleDisplayName")
-            .or_else(|| parse_apple_strings_value(&raw, "CFBundleName"))
-        {
-            return Some(name);
-        }
-    }
-    None
+    let loctable = resources.join("InfoPlist.loctable");
+    let has_loctable = loctable.is_file();
+    macos_locale_candidates(locale)
+        .into_iter()
+        .find_map(|candidate| {
+            let strings = resources
+                .join(format!("{}.lproj", candidate))
+                .join("InfoPlist.strings");
+            read_macos_strings_name(&strings).or_else(|| {
+                has_loctable
+                    .then(|| read_macos_loctable_name(&loctable, &candidate))
+                    .flatten()
+            })
+        })
 }
 
 #[cfg(target_os = "macos")]

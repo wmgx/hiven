@@ -266,6 +266,45 @@ CFBundleName = "聊天";"#,
 
 #[cfg(target_os = "macos")]
 #[test]
+fn macos_bundle_metadata_reads_zh_name_from_loctable() {
+    let dir = unique_home("macos-loctable-bundle");
+    let app = dir.join("Vault.app");
+    let resources = app.join("Contents").join("Resources");
+    fs::create_dir_all(&resources).expect("resources should be created");
+    fs::write(
+        app.join("Contents").join("Info.plist"),
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>com.example.vault</string>
+  <key>CFBundleDisplayName</key><string>Vault</string>
+</dict></plist>"#,
+    )
+    .expect("Info.plist fixture should be written");
+    fs::write(
+        resources.join("InfoPlist.loctable"),
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>en</key><dict><key>CFBundleDisplayName</key><string>Vault</string></dict>
+  <key>zh_CN</key><dict><key>CFBundleName</key><string>密码</string></dict>
+</dict></plist>"#,
+    )
+    .expect("loctable fixture should be written");
+
+    let (_, name, name_i18n, _) = read_macos_bundle_metadata(&app);
+    assert_eq!(name.as_deref(), Some("Vault"));
+    assert_eq!(
+        name_i18n
+            .as_ref()
+            .and_then(|names| names.get("zh"))
+            .map(String::as_str),
+        Some("密码")
+    );
+
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
 fn macos_binary_info_plist_resolves_bundle_id_via_plutil() {
     let dir = unique_home("macos-binary-plist");
     let app = dir.join("BinaryMeta.app");
