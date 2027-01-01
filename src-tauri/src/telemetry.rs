@@ -10,6 +10,8 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const LAUNCHER_PERF_ENV: &str = "HIVEN_LAUNCHER_PERF";
 const MAX_FRONTEND_PERF_LINE_BYTES: usize = 8 * 1024;
+/// The frontend flushes at 64 samples; the rest is headroom, not a target.
+const MAX_FRONTEND_PERF_BATCH_LINES: usize = 256;
 
 fn launcher_perf_enabled() -> bool {
     std::env::var(LAUNCHER_PERF_ENV).ok().as_deref() == Some("1")
@@ -414,18 +416,26 @@ pub(crate) fn sanitize_frontend_perf_line(line: &str) -> Option<String> {
     ))
 }
 
+/// The frontend sends one newline-joined batch per flush; every sample is its own log line.
+fn sanitize_frontend_perf_batch(batch: &str) -> Vec<String> {
+    batch
+        .lines()
+        .filter_map(sanitize_frontend_perf_line)
+        .take(MAX_FRONTEND_PERF_BATCH_LINES)
+        .collect()
+}
+
 /// Frontend perf lines → always-on log file; stderr only when HIVEN_LAUNCHER_PERF=1.
 #[tauri::command(async)]
 pub fn log_launcher_perf_frontend(window: tauri::WebviewWindow, line: String) {
     if require_app_surface_window(&window).is_err() {
         return;
     }
-    let Some(file_line) = sanitize_frontend_perf_line(&line) else {
-        return;
-    };
-    append_launcher_perf_file(&file_line);
-    if launcher_perf_enabled() {
-        eprintln!("[hiven:launcher-perf] frontend:{}", file_line);
+    for file_line in sanitize_frontend_perf_batch(&line) {
+        append_launcher_perf_file(&file_line);
+        if launcher_perf_enabled() {
+            eprintln!("[hiven:launcher-perf] frontend:{}", file_line);
+        }
     }
 }
 
@@ -480,6 +490,12 @@ mod tests {
 
         let valid = "{\"ts\":1,\"kind\":\"perf\",\"label\":\"x\"}";
         assert_eq!(sanitize_frontend_perf_line(valid).as_deref(), Some(valid));
+
+        let batch = "{\"label\":\"a\"}\n\n{\"label\":\"b\"}\nnot json";
+        let lines = sanitize_frontend_perf_batch(batch);
+        assert_eq!(lines[..2], ["{\"label\":\"a\"}", "{\"label\":\"b\"}"]);
+        assert_eq!(lines.len(), 3);
+        assert!(serde_json::from_str::<serde_json::Value>(&lines[2]).unwrap().is_object());
 
         let huge = "a".repeat(MAX_FRONTEND_PERF_LINE_BYTES * 2);
         let capped = sanitize_frontend_perf_line(&huge).unwrap();
