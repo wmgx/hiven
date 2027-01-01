@@ -1,0 +1,75 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Hiven",
+  "version": "0.2.57",
+  "identifier": "com.hiven.app",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "launcher",
+        "title": "Hiven Launcher",
+        "url": "index.html?window=launcher",
+        "width": 728,
+        "height": 318,
+        "minWidth": 320,
+        "minHeight": 160,
+        "resizable": false,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "visible": false,
+        "backgroundThrottling": "disabled",
+        "skipTaskbar": true,
+        "focus": false,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' asset: http://asset.localhost https://asset.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost https://asset.localhost data: blob: https: http:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:19246; object-src 'none'; base-uri 'self'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$HOME/.local/hiven/cache/app-icons/**",
+          "$HOME/.local/hiven/plugin-data/builtin/*/blobs/**",
+          "$HOME/.local/hiven/plugin-data/installed/*/blobs/**",
+          "$HOME/.local/hiven/plugin-data/dev/*/blobs/**",
+          "$HOME/.local/hiven/plugins/installed/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "signingIdentity": "Hiven",
+      "hardenedRuntime": true,
+      "entitlements": "entitlements.plist",
+      "minimumSystemVersion": "13.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://proxy.github.wmgx.top/github/wmgx/hiven/releases/latest/download/latest.json",
+        "https://github.com/wmgx/hiven/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZENDZBRjVFMTEzRTdGNjkKUldScGZ6NFJYcTlHL2RCR3c0eXJ4REZSNUVZRktQV1BsdkhoNnBHd3BwMTA5a3lWNE8zeTl5UHcK"
+    }
+  }
+}

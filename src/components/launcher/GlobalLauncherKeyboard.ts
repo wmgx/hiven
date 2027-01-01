@@ -1,0 +1,265 @@
+import type { KeyboardEvent as ReactKeyboardEvent, MutableRefObject } from 'react'
+import type { LauncherResultChoice } from '../../workspace/launcher/types'
+import type { CollectInputFrame, ResultFrame } from '../../workspace/launcher/controller'
+import type { LauncherMixedItem } from './LauncherMixedList'
+import { shouldIgnoreImeKeyDown } from '../../utils/imeKeyboard'
+
+export function handleGlobalLauncherKeyDown({
+  event,
+  isImeComposingRef,
+  launcherSettingsTarget,
+  hostSurfaceTarget,
+  surfaceFrame,
+  itemPermissionFrame,
+  controllerState,
+  controllerRef,
+  resultSelectedIndex,
+  setResultSelectedIndex,
+  toggleResultChoice,
+  pastePreviewText,
+  isKeyboardNavRef,
+  visibleFilteredLength,
+  setSelectedIndex,
+  selectedItem,
+  visibleItems,
+  selectItem,
+  handleClipboardBackspace,
+  hasClipboardHint,
+  attachHintAsBlock,
+  activateHint,
+  /** When true, Enter attaches the recent-clipboard hint (must be the focused row). */
+  isClipboardHintSelected,
+  selectedIndex,
+  onToggleFavorite,
+}: {
+  event: ReactKeyboardEvent<HTMLElement>
+  isImeComposingRef: MutableRefObject<boolean>
+  launcherSettingsTarget: unknown
+  hostSurfaceTarget?: unknown
+  surfaceFrame: unknown
+  itemPermissionFrame: unknown
+  controllerState: { frames: Array<{ kind: string }>; error?: string | null; busy: boolean } | null | undefined
+  controllerRef: MutableRefObject<{
+    submitInput?: (frame?: CollectInputFrame) => void | Promise<void>
+    back?: () => boolean | void
+    moveSuggestionHighlight?: (delta: number) => void
+    copyableChoices?: () => unknown[]
+    copyAllChoices?: () => void | Promise<void>
+  } | null>
+  resultSelectedIndex: number
+  setResultSelectedIndex: (updater: number | ((index: number) => number)) => void
+  toggleResultChoice: (choice: unknown, frame: ResultFrame) => void
+  pastePreviewText?: (choice: LauncherResultChoice) => void | Promise<void>
+  isKeyboardNavRef: MutableRefObject<boolean>
+  visibleFilteredLength: number
+  setSelectedIndex: (
+    updater: number | ((index: number) => number),
+    options?: { pin?: boolean },
+  ) => void
+  selectedItem?: LauncherMixedItem
+  /** Visible list rows for ⌘1–8 quick-run (same order as rendered). */
+  visibleItems?: LauncherMixedItem[]
+  selectItem: (item: LauncherMixedItem | undefined, customizeParams?: boolean) => void
+  handleClipboardBackspace?: (queryEmpty: boolean) => boolean
+  hasClipboardHint?: boolean
+  attachHintAsBlock?: () => void
+  activateHint?: (paste?: boolean) => void
+  isClipboardHintSelected?: boolean
+  /** Current list selection index; -1 means recent-clipboard hint is focused. */
+  selectedIndex?: number
+  /** Pin / unpin the focused list row (⌘P). */
+  onToggleFavorite?: (item: LauncherMixedItem) => void
+}) {
+  if (shouldIgnoreImeKeyDown(event, isImeComposingRef)) return
+  if (event.defaultPrevented) return
+  if (event.key === 'Escape') return
+  if (launcherSettingsTarget) return
+  if (hostSurfaceTarget) return
+  if (surfaceFrame) return
+  if (itemPermissionFrame) return
+
+  if (controllerState && controllerState.frames.length > 1) {
+    const topFrame = controllerState.frames[controllerState.frames.length - 1]
+    if (topFrame.kind === 'param-input') return
+
+    if (topFrame.kind === 'collect-input') {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        event.stopPropagation()
+        controllerRef.current?.moveSuggestionHighlight?.(1)
+        return
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        event.stopPropagation()
+        controllerRef.current?.moveSuggestionHighlight?.(-1)
+        return
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        if (event.repeat || controllerState.busy) return
+        void controllerRef.current?.submitInput?.()
+        return
+      }
+      if (event.key === 'Backspace' && !(topFrame as CollectInputFrame).inputText) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.repeat) return
+        controllerRef.current?.back?.()
+        return
+      }
+      return
+    }
+
+    if (topFrame.kind === 'result') {
+      const resultFrame = topFrame as ResultFrame
+      const choices = resultFrame.output.choices
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        event.stopPropagation()
+        setResultSelectedIndex((index) => Math.min(index + 1, Math.max(0, choices.length - 1)))
+        return
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        event.stopPropagation()
+        setResultSelectedIndex((index) => Math.max(index - 1, 0))
+        return
+      }
+      // Space: prefer event.code — some layouts / IME report event.key oddly.
+      // Only multi-select result frames toggle via Space; single-select / confirm frames require Enter.
+      const isSpace = event.key === ' ' || event.key === 'Spacebar' || event.code === 'Space'
+      const isMultiSelect = resultFrame.output.selection?.type === 'multi'
+      if (event.key === 'Enter' || (isSpace && isMultiSelect)) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.repeat) return
+        const choice = choices[Math.min(resultSelectedIndex, Math.max(0, choices.length - 1))] as
+          | { secondaryActions?: Array<{ id: string }>; preview?: string; title?: string }
+          | undefined
+        if (!choice || controllerState.busy) return
+        if (resultFrame.retryOnly) {
+          if (!event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) toggleResultChoice(choice, resultFrame)
+          return
+        }
+        // ↵ runs the primary action, ⌘↵ copies a whole text list; ⇧↵ pastes (continue lives in ⌘K).
+        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.shiftKey && controllerRef.current?.copyableChoices?.().length) {
+          void controllerRef.current.copyAllChoices?.()
+          return
+        }
+        if (event.key === 'Enter' && event.shiftKey && pastePreviewText) {
+          const text = (choice.preview ?? choice.title ?? '').trim()
+          if (text) {
+            void pastePreviewText(choice as LauncherResultChoice)
+            return
+          }
+        }
+        toggleResultChoice(choice, resultFrame)
+        return
+      }
+      return
+    }
+  }
+
+  // Native controls own their activation and Tab traversal. Keep the list's
+  // remembered selection, but never run it from a focused header/row button.
+  const onSearchRoot = !controllerState || controllerState.frames.length <= 1
+  const keyTarget = event.target as HTMLElement | null
+  if (onSearchRoot && keyTarget?.closest?.('button')) return
+
+  // ⌘1–8 / Ctrl+1–8: select and immediately run the Nth visible row (SuperCmd-style).
+  if (onSearchRoot && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
+    const digit = event.key >= '1' && event.key <= '8' ? Number(event.key) : -1
+    if (digit >= 1 && digit <= 8) {
+      const list = visibleItems ?? []
+      const target = list[digit - 1]
+      if (target) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.repeat) return
+        isKeyboardNavRef.current = true
+        setSelectedIndex(digit - 1)
+        selectItem(target, false)
+        return
+      }
+    }
+    // ⌘P / Ctrl+P: pin / unpin favorite
+    if ((event.key === 'p' || event.key === 'P') && selectedItem && onToggleFavorite) {
+      event.preventDefault()
+      event.stopPropagation()
+      if (event.repeat) return
+      onToggleFavorite(selectedItem)
+      return
+    }
+  }
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    isKeyboardNavRef.current = true
+    setSelectedIndex((index) => Math.min(index + 1, Math.max(0, visibleFilteredLength - 1)))
+    return
+  }
+  if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    isKeyboardNavRef.current = true
+    // When a recent-clipboard hint is shown, index -1 focuses the hint row above the list.
+    const minIndex = hasClipboardHint ? -1 : 0
+    setSelectedIndex((index) => Math.max(index - 1, minIndex))
+    return
+  }
+  if (event.key === 'Backspace' && handleClipboardBackspace) {
+    const input = event.target as HTMLInputElement | null
+    const queryEmpty = !input?.value
+    if (queryEmpty) {
+      if (event.repeat) {
+        event.preventDefault()
+        return
+      }
+      if (handleClipboardBackspace(true)) {
+        event.preventDefault()
+        return
+      }
+    }
+  }
+  // ⇥ = parameters, as in the command frame. The focused clipboard hint row keeps ⇥ for its Block,
+  // and so does a row without parameters.
+  if (event.key === 'Tab' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    if (event.repeat) {
+      event.preventDefault()
+      return
+    }
+    const hintFocused = hasClipboardHint && (isClipboardHintSelected || selectedIndex === -1)
+    if (!hintFocused && selectedItem?.domainItem.executeWithParams) {
+      event.preventDefault()
+      selectItem(selectedItem, true)
+      return
+    }
+    if (hasClipboardHint) {
+      event.preventDefault()
+      attachHintAsBlock?.()
+      return
+    }
+  }
+  // Tab never walks from the search field to row / header icon buttons.
+  if (event.key === 'Tab' && onSearchRoot) {
+    event.preventDefault()
+    return
+  }
+  // Only activate the clipboard hint when it is the focused row — never steal Enter from list selection.
+  if (
+    event.key === 'Enter'
+    && hasClipboardHint
+    && (isClipboardHintSelected || selectedIndex === -1)
+    && activateHint
+  ) {
+    event.preventDefault()
+    if (event.repeat) return
+    activateHint(event.shiftKey)
+    return
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    if (event.repeat) return
+    selectItem(selectedItem, false)
+  }
+}

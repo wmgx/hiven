@@ -1,0 +1,257 @@
+/*
+ * hiven design tokens — the single source for colour, type, radius, shadow and motion.
+ *
+ * Layers (top → bottom):
+ *   1. Radix Colors scales (slate / blue / red / green / amber), light + dark.
+ *   2. Semantic tokens (shadcn/ui names) — what components use.
+ *
+ * Tokens are declared on every theme carrier ([data-theme] on html / body / shells) because a
+ * custom property's var() references resolve on the element that declares it.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ─── 1. Radix Colors ─── */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --slate-1: #ffffff; --slate-2: #f5f6f8; --slate-3: #eceef2; --slate-4: #e4e7ec;
+  --slate-5: #d6dae2; --slate-6: #c9ced8; --slate-7: #b9c0cc; --slate-8: #949ba8;
+  --slate-9: #656c76; --slate-10: #59606a; --slate-11: #4a4f57; --slate-12: #16181c;
+  --slate-a2: rgba(15,23,42,.025); --slate-a3: rgba(15,23,42,.052); --slate-a4: rgba(15,23,42,.085); --slate-a5: rgba(15,23,42,.12);
+  --slate-a6: rgba(15,23,42,.16); --slate-a7: rgba(15,23,42,.22); --slate-a8: rgba(15,23,42,.30);
+  --blue-2: #f4faff; --blue-3: #e6f4fe; --blue-4: #d5efff; --blue-5: #c2e5ff; --blue-6: #acd8fc;
+  --blue-7: #8ec8f6; --blue-8: #5eb1ef; --blue-9: #0090ff; --blue-10: #0588f0; --blue-11: #0d74ce;
+  --blue-12: #113264;
+  --red-3: #feebec; --red-6: #fdbdbe; --red-9: #d93036; --red-10: #c62828; --red-11: #be262b;
+  --green-3: #e6f6eb; --green-6: #adddc0; --green-9: #268e5c; --green-11: #1c724b;
+  --amber-3: #fff7c2; --amber-6: #f3d673; --amber-9: #e5a000; --amber-11: #9a5700;
+  --white: #ffffff;
+  /* Brand blue (2026-07-07): primary actions only. */
+  --brand-9: #2563eb; --brand-10: #1d4ed8; --brand-3: #eaf0fe; --brand-11: #1d4ed8;
+
+  --background: var(--white);
+  --popover: var(--white);
+  --scrim: rgba(15,23,42,.14);
+  --border-token: rgba(15,23,42,.085);
+  --border-subtle-token: rgba(15,23,42,.055);
+  --border-strong-token: rgba(15,23,42,.16);
+  --input-token: rgba(15,23,42,.13);
+  --shadow-float: 0 10px 28px -6px rgba(15,23,42,.14), 0 2px 6px -2px rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.07);
+  --window-edge: rgba(15,23,42,.09);
+  --well: rgba(15,23,42,.042);
+  --highlight: rgba(37,99,235,.13);
+  --warning-highlight: rgba(217,119,6,.13);
+  --success-highlight: rgba(22,163,74,.12);
+  --destructive-highlight: rgba(220,38,38,.10);
+  --key-top: #ffffff; --key-bottom: #f2f3f5; --key-edge: rgba(15,20,30,.12);
+  --key-bg: rgba(15,23,42,.065);
+  --key-bg-selected: rgba(255,255,255,.78);
+  --seg-track: rgba(15,23,42,.055);
+  --seg-thumb: #ffffff;
+  --shadow-window: 0 0 0 1px var(--window-edge), 0 28px 64px -18px rgba(15,23,42,.26), 0 10px 22px -10px rgba(15,23,42,.14);
+  --shadow-toast: 0 8px 24px -6px rgba(15,23,42,.16), 0 2px 6px -1px rgba(15,23,42,.07);
+  --shadow-subtle: 0 1px 2px rgba(15,23,42,.045), 0 0 0 1px rgba(15,23,42,.04);
+  --shadow-card: 0 1px 3px rgba(15,23,42,.04), 0 0 0 1px rgba(15,23,42,.055);
+  --plugin-icon-highlight: rgba(255,255,255,.32);
+  --shadow-settings-card: 0 1px 3px rgba(15,23,42,.04), 0 0 0 1px rgba(15,23,42,.055);
+  --shadow-drawer: -10px 0 18px -6px rgba(17,24,39,.18), -40px 0 64px -20px rgba(17,24,39,.16);
+  --bevel-control: 0 1px 1px rgba(18,22,28,.04);
+  --shadow-field-inset: none;
+  --shadow-find-widget: 0 18px 46px -18px rgba(0,0,0,.32), 0 0 0 1px rgba(0,0,0,.05);
+  --shadow-command-panel: 0 22px 54px -16px rgba(15,23,42,.24), 0 4px 14px -4px rgba(15,23,42,.10), 0 0 0 1px rgba(15,23,42,.08);
+  --plugin-row-0-bg: #eff6ff; --plugin-row-0-fg: #1d4ed8;
+  --plugin-row-1-bg: #e0f2fe; --plugin-row-1-fg: #0369a1;
+  --plugin-row-2-bg: #f1f5f9; --plugin-row-2-fg: #475569;
+  --plugin-row-3-bg: #ecfeff; --plugin-row-3-fg: #0e7490;
+  --plugin-row-4-bg: #f8fafc; --plugin-row-4-fg: #334155;
+  --plugin-row-5-bg: #dbeafe; --plugin-row-5-fg: #1e40af;
+  --plugin-row-6-bg: #f3e8ff; --plugin-row-6-fg: #7e22ce;
+  --plugin-row-7-bg: #fce7f3; --plugin-row-7-fg: #be185d;
+  --plugin-row-8-bg: #fef3c7; --plugin-row-8-fg: #b45309;
+  --plugin-row-9-bg: #e0e7ff; --plugin-row-9-fg: #4338ca;
+  --plugin-row-10-bg: #ecfccb; --plugin-row-10-fg: #4d7c0f;
+  --plugin-row-11-bg: #f5ebe4; --plugin-row-11-fg: #8b5e3c;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --slate-1: #1c1e24; --slate-2: #14161b; --slate-3: #252831; --slate-4: #2d313b;
+  --slate-5: #363b47; --slate-6: #424856; --slate-7: #505766; --slate-8: #6a7282;
+  --slate-9: #8f97a6; --slate-10: #a4acb9; --slate-11: #c5cbd4; --slate-12: #eef1f5;
+  --slate-a2: rgba(255,255,255,.035); --slate-a3: rgba(255,255,255,.068); --slate-a4: rgba(255,255,255,.11); --slate-a5: rgba(255,255,255,.15);
+  --slate-a6: rgba(255,255,255,.20); --slate-a7: rgba(255,255,255,.28); --slate-a8: rgba(255,255,255,.38);
+  --blue-2: #111927; --blue-3: #0d2847; --blue-4: #003362; --blue-5: #004074; --blue-6: #104d87;
+  --blue-7: #205d9e; --blue-8: #3b82f6; --blue-9: #0090ff; --blue-10: #3b9eff; --blue-11: #70b8ff;
+  --blue-12: #c2e6ff;
+  --red-3: #3b1219; --red-6: #72232d; --red-9: #d9383e; --red-10: #e5484d; --red-11: #ff9592;
+  --green-3: #132d21; --green-6: #20573e; --green-9: #30a46c; --green-11: #3dd68c;
+  --amber-3: #302008; --amber-6: #5c3d05; --amber-9: #ffc53d; --amber-11: #ffca16;
+  --brand-9: #3672f0; --brand-10: #4680f8; --brand-3: rgba(54,114,240,.18); --brand-11: #93c0ff;
+  --plugin-graphite: #4b5463;
+
+  --background: var(--slate-1);
+  --popover: #23262e;
+  --scrim: rgba(0,0,0,.46);
+  --border-token: rgba(255,255,255,.085);
+  --border-subtle-token: rgba(255,255,255,.055);
+  --border-strong-token: rgba(255,255,255,.16);
+  --input-token: rgba(255,255,255,.13);
+  --shadow-float: inset 0 1px 0 rgba(255,255,255,.06), 0 14px 36px rgba(0,0,0,.56), 0 0 0 1px rgba(255,255,255,.09);
+  --window-edge: rgba(255,255,255,.09);
+  --well: rgba(255,255,255,.058);
+  --highlight: rgba(91,140,245,.22);
+  --warning-highlight: rgba(251,191,36,.16);
+  --success-highlight: rgba(52,211,153,.16);
+  --destructive-highlight: rgba(248,113,113,.16);
+  --key-top: #34363b; --key-bottom: #2b2d31; --key-edge: rgba(255,255,255,.10);
+  --key-bg: rgba(255,255,255,.09);
+  --key-bg-selected: rgba(255,255,255,.13);
+  --seg-track: rgba(0,0,0,.28);
+  --seg-thumb: #2b2f3a;
+  --shadow-window: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px var(--window-edge), 0 28px 64px -18px rgba(0,0,0,.72), 0 10px 22px -10px rgba(0,0,0,.52);
+  --shadow-toast: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 28px -6px rgba(0,0,0,.55), 0 2px 8px -2px rgba(0,0,0,.35);
+  --shadow-subtle: inset 0 1px 0 rgba(255,255,255,.045), 0 1px 2px rgba(0,0,0,.22);
+  --shadow-card: inset 0 1px 0 rgba(255,255,255,.045), 0 2px 6px rgba(0,0,0,.20);
+  --plugin-icon-highlight: rgba(255,255,255,.16);
+  --shadow-settings-card: inset 0 1px 0 rgba(255,255,255,.045), 0 2px 6px rgba(0,0,0,.20);
+  --shadow-drawer: inset 1px 0 0 rgba(255,255,255,.06), -10px 0 18px -6px rgba(0,0,0,.55), -40px 0 64px -20px rgba(0,0,0,.5);
+  --bevel-control: inset 0 1px 0 rgba(255,255,255,.04);
+  --shadow-field-inset: none;
+  --shadow-find-widget: 0 22px 56px -18px rgba(0,0,0,.72), 0 0 0 1px rgba(255,255,255,.06);
+  --shadow-command-panel: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 60px -12px rgba(0,0,0,.78), 0 0 0 1px rgba(255,255,255,.10);
+  --plugin-row-0-bg: #1e2a44; --plugin-row-0-fg: #93c5fd;
+  --plugin-row-1-bg: #1b2e3d; --plugin-row-1-fg: #7dd3fc;
+  --plugin-row-2-bg: #2c2f36; --plugin-row-2-fg: #cbd5e1;
+  --plugin-row-3-bg: #1a3036; --plugin-row-3-fg: #67e8f9;
+  --plugin-row-4-bg: #2a2d33; --plugin-row-4-fg: #e2e8f0;
+  --plugin-row-5-bg: #1f2c4a; --plugin-row-5-fg: #bfdbfe;
+  --plugin-row-6-bg: #352044; --plugin-row-6-fg: #d8b4fe;
+  --plugin-row-7-bg: #402033; --plugin-row-7-fg: #f9a8d4;
+  --plugin-row-8-bg: #3b2a16; --plugin-row-8-fg: #fcd34d;
+  --plugin-row-9-bg: #26274a; --plugin-row-9-fg: #a5b4fc;
+  --plugin-row-10-bg: #26351a; --plugin-row-10-fg: #bef264;
+  --plugin-row-11-bg: #38291f; --plugin-row-11-fg: #d6a77a;
+}
+
+/* ─── 2. Semantic tokens ─── */
+
+:root,
+[data-theme] {
+  --foreground: var(--slate-12);
+  --card: var(--background);
+  --card-foreground: var(--slate-12);
+  --popover-foreground: var(--slate-12);
+  --primary: var(--brand-9);
+  --primary-hover: var(--brand-10);
+  --primary-foreground: var(--white);
+  --primary-soft: var(--brand-3);
+  --primary-text: var(--brand-11);
+  --secondary: var(--slate-3);
+  --secondary-foreground: var(--slate-12);
+  --muted: var(--slate-3);
+  --muted-foreground: var(--slate-11);
+  --faint-foreground: var(--slate-9);
+  --subtle: var(--slate-2);
+  --hover: var(--slate-a3);
+  --active: var(--slate-a4);
+  --ui-accent: var(--slate-a3);
+  --accent-foreground: var(--slate-12);
+  --destructive: var(--red-9);
+  --destructive-hover: var(--red-10);
+  --destructive-text: var(--red-11);
+  --destructive-soft: var(--red-3);
+  --success: var(--green-9);
+  --success-text: var(--green-11);
+  --success-soft: var(--green-3);
+  --warning: var(--amber-9);
+  --warning-text: var(--amber-11);
+  --warning-soft: var(--amber-3);
+  --border: var(--border-token);
+  --border-subtle: var(--border-subtle-token);
+  --border-strong: var(--border-strong-token);
+  --input: var(--input-token);
+  --ring: var(--blue-8);
+  /* Text fields on focus: one neutral step darker, no glow. */
+  --field-focus-border: var(--slate-9);
+  --radius: 8px;
+  --shadow-none: none;
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--foreground) 32%, transparent);
+}
+
+/* ─── Type, radius, motion (theme-independent) ─── */
+
+:root {
+  /* Do not name "PingFang SC": the system font already falls back to it for Chinese,
+     and naming it makes WebKit stall ~0.5s per text style on the first emoji. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono:
+    "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Code", "Fira Code", Menlo, monospace;
+  --plugin-blue: #2f74f0;
+  --plugin-orange: #f27a1a;
+  --plugin-teal: #179fa6;
+  --plugin-green: #1f9d5f;
+  --plugin-graphite: #3a3f47;
+  --plugin-red: #f0563f;
+  --plugin-purple: #8b5cf6;
+  --plugin-pink: #db4b8f;
+  --plugin-amber: #d97706;
+  --plugin-indigo: #4f46e5;
+  --plugin-lime: #65a30d;
+  --plugin-brown: #9a6440;
+  --text-xs: 12px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --surface-input-height: 56px;
+  --surface-footer-height: 40px;
+  --text-input: 19px;
+  --text-input-wrapped: 14px;
+  --radius-pill: 999px;
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --z-resize: 80;
+  --z-overlay: 200;
+  --z-popover: 1100;
+  --z-dialog: 1300;
+  --z-dropdown: 1400;
+  --z-tooltip: 1500;
+  --z-toast: 2000;
+}
+
+/* ─── Tailwind / shadcn bridge ─── */
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--ui-accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
+  --color-warning-text: var(--warning-text);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}

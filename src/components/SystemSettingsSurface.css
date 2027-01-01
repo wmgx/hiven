@@ -1,0 +1,179 @@
+/* System Settings shell: calm recessed canvas + clean underline tabs so white/elevated cards float naturally */
+
+.system-settings-surface {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--subtle);
+}
+
+.system-settings-sidebar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex: none;
+  gap: 20px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--subtle);
+  overflow-x: auto;
+}
+
+.system-settings-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 2px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: color 120ms ease;
+}
+
+.system-settings-tab:hover:not(.active) {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.system-settings-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.system-settings-tab.active {
+  background: transparent;
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.system-settings-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--primary);
+}
+
+.system-settings-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: inherit;
+  opacity: 0.65;
+}
+
+.system-settings-tab.active .system-settings-tab-icon {
+  opacity: 1;
+  color: var(--primary-text);
+}
+
+.system-settings-tab-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.system-settings-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--subtle);
+  view-transition-name: system-settings-page;
+}
+
+::view-transition-old(system-settings-page) {
+  animation: system-settings-page-out 90ms ease-in both;
+}
+
+::view-transition-new(system-settings-page) {
+  animation: system-settings-page-in 140ms ease-out both;
+}
+
+@keyframes system-settings-page-out {
+  to { opacity: 0; transform: translateY(-2px); }
+}
+
+@keyframes system-settings-page-in {
+  from { opacity: 0; transform: translateY(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .system-settings-page,
+  ::view-transition-old(system-settings-page),
+  ::view-transition-new(system-settings-page) {
+    animation-duration: 0.01ms;
+  }
+}
+
+.system-settings-page {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  animation: system-settings-page-in 140ms ease-out both;
+}
+
+.system-settings-page[hidden] {
+  display: none;
+}
+
+.supports-view-transitions .system-settings-page {
+  animation: none;
+}
+
+.system-settings-page > .sscroll {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px 40px;
+}
+
+.system-settings-page > .plugins-content-inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding: 16px 22px 24px;
+}
+
+@media (max-width: 560px) {
+  .system-settings-page > .sscroll {
+    padding: 14px;
+  }
+
+  .srow {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .srow .s-main {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .srow .s-ctl {
+    width: 100%;
+    max-width: none;
+    padding-left: 48px;
+    justify-content: flex-end;
+  }
+}

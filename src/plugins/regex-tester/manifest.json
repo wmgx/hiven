@@ -1,0 +1,17 @@
+{
+  "pluginId": "regex-tester",
+  "displayName": "Regex Tester",
+  "displayNameI18n": {
+    "zh": "正则测试器"
+  },
+  "version": "1.4.24",
+  "capabilities": [
+    "ui"
+  ],
+  "permissions": [
+    "ai.use",
+    "clipboard.read",
+    "clipboard.write",
+    "accessibility.paste"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "action.clear": "清除",
+  "action.selectAll": "全选",
+  "action.invert": "反选",
+  "input.placeholder": "文本",
+  "input.clear": "清空",
+  "canvas.label": "碎片",
+  "canvas.linkGroup": "链接",
+  "selection.summary": "{selected}/{total}",
+  "preview.characters": "{count} 字",
+  "canvas.empty": "输入文字开始拆分",
+  "canvas.hint": "点击词块 · 拖动框选 · ⇧ 反选",
+  "surface.title": "大爆炸"
+}

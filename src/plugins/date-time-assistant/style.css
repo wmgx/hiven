@@ -1,0 +1,64 @@
+.date-time-surface {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans, var(--hiven-font-ui));
+}
+
+.date-time-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.date-time-surface .hiven-row-text > span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.date-time-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 12px 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--subtle);
+  font-size: var(--text-xs);
+}
+
+.date-time-relative {
+  flex: none;
+  color: var(--primary-text);
+  font-weight: 500;
+}
+
+.date-time-zones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.date-time-zone-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--muted-foreground);
+}
+
+.date-time-zone-pill small {
+  font-size: var(--text-xs);
+  color: var(--faint-foreground);
+}
+
+.date-time-zone-pill code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}

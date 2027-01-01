@@ -1,0 +1,513 @@
+/* ─── Palette Overlay ─── */
+.palette-overlay {
+  background: transparent;
+  backdrop-filter: none;
+}
+.palette-overlay.open {
+  background: var(--scrim);
+  backdrop-filter: none;
+}
+
+.global-launcher-overlay {
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+.global-launcher-overlay.open {
+  background: color-mix(in srgb, var(--background) 68%, transparent);
+}
+
+html[data-window='launcher'] .global-launcher-overlay,
+html[data-window='launcher'] .global-launcher-overlay.open {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.global-launcher-panel {
+  position: fixed;
+  width: min(630px, calc(100vw - 24px));
+  max-height: min(var(--launcher-panel-max-height), calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  /* height transitions removed: race with native window resize (M5) */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html[data-window='launcher'] .global-launcher-panel {
+  -webkit-app-region: drag;
+}
+
+/* Interactive / scrollable content must not start window drag (table, editors, lists). */
+html[data-window='launcher'] .global-launcher-panel :is(
+  input,
+  textarea,
+  select,
+  button,
+  a,
+  pre,
+  .launcher-preview-well,
+  [role='button'],
+  [role='grid'],
+  [role='row'],
+  [role='columnheader'],
+  [role='gridcell'],
+  [data-no-drag],
+  [data-launcher-scrollable],
+  .monaco-editor,
+  .rdg,
+  .global-launcher-body,
+  .launcher-empty-well,
+  .global-launcher-surface-shell .global-launcher-body
+) {
+  -webkit-app-region: no-drag;
+}
+/* Plugin surface body is fully interactive — never a drag handle. */
+html[data-window='launcher'] .global-launcher-surface-shell .global-launcher-body,
+html[data-window='launcher'] .global-launcher-surface-shell .global-launcher-body * {
+  -webkit-app-region: no-drag;
+}
+
+/* Keep the desktop visible behind the rounded standalone surface frame. */
+html:is([data-window='plugin-surface'], [data-window='settings']),
+html:is([data-window='plugin-surface'], [data-window='settings']) body,
+html:is([data-window='plugin-surface'], [data-window='settings']) #root,
+html:is([data-window='plugin-surface'], [data-window='settings']) .plugin-surface-window-shell {
+  background: transparent;
+}
+
+html[data-window='quick-editor'],
+html[data-window='quick-editor'] body,
+html[data-window='quick-editor'] #root {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+.quick-editor-detached-window {
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: var(--shadow-window);
+  -webkit-app-region: no-drag;
+}
+
+.quick-editor-detached-window :is(button, input, textarea, select, a, [role='button'], [data-no-drag], .monaco-editor) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.global-launcher-header,
+.global-launcher-header.l-search,
+[data-launcher-drag-handle] {
+  cursor: grab;
+  /* Backup for platforms that honor CSS regions; primary drag is Tauri startDragging. */
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+.global-launcher-header:active,
+.global-launcher-header.l-search:active,
+[data-launcher-drag-handle]:active {
+  cursor: grabbing;
+}
+
+/* Search field must remain clickable/focusable inside a drag region (WKWebView). */
+.global-launcher-header input,
+.global-launcher-header .l-search input,
+.l-search input,
+.l-search-field,
+.launcher-block-editor,
+[data-launcher-drag-handle] input {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  pointer-events: auto;
+  cursor: text;
+}
+
+/* Icon / chrome in the search row still participates in drag (not the input). */
+.global-launcher-header .ico,
+.l-search .ico {
+  -webkit-app-region: drag;
+  app-region: drag;
+  cursor: grab;
+  pointer-events: none; /* let pointerdown hit the header for startDragging */
+}
+
+.global-launcher-panel input {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  pointer-events: auto;
+}
+
+.global-launcher-body {
+  flex: 1;
+  min-height: 0;
+  max-height: var(--launcher-body-max-height, var(--launcher-list-max-height));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Search/result list is a scroll surface. Window drag stays on header/footer. */
+html[data-window='launcher'] .global-launcher-body,
+html[data-window='launcher'] .launcher-empty-well {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+  pointer-events: auto;
+}
+
+/* Plugin surfaces host their own 2D scroll (tables, panes) — allow pan-x too. */
+.global-launcher-body--surface {
+  overflow: hidden;
+  touch-action: auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* ─── Scripts Buttons ─── */
+.scripts-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: var(--text-base);
+  font-family: var(--font-mono);
+  border: var(--hairline) solid var(--border);
+  background: none;
+  color: var(--muted-foreground);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+.scripts-btn:hover {
+  background: var(--subtle);
+}
+.scripts-btn:active {
+  transform: scale(0.97);
+}
+.scripts-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: none;
+}
+.scripts-btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+/* ─── Unified Button System ─── */
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.1s,
+    box-shadow 0.15s;
+}
+.ft-btn:active {
+  transform: scale(0.96);
+}
+.ft-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Sizes */
+.ft-btn-sm {
+  height: 24px;
+  padding: 0 10px;
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sm);
+}
+
+/* Ghost (tertiary / toolbar) */
+.ft-btn-ghost {
+  background: transparent;
+  color: var(--faint-foreground);
+}
+.ft-btn-ghost:hover {
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+/* ─── Tooltip (generic, portaled) ─── */
+.hiven-tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-subtle);
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tooltip-in 0.1s ease both;
+}
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ─── Spatial UI overrides after legacy class definitions ─── */
+.scripts-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.flux-spatial-shell[data-theme='light'] .scripts-btn:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--white));
+  color: var(--primary-hover);
+  box-shadow:
+    0 8px 18px -14px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--primary) 8%, transparent);
+  transform: translateY(-1px);
+}
+
+.flux-spatial-shell[data-theme='dark'] .scripts-btn:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: var(--hover);
+  color: var(--foreground);
+  box-shadow:
+    var(--shadow-subtle),
+    0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent);
+  transform: translateY(-1px);
+}
+
+.scripts-btn-primary {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.scripts-btn-primary:hover {
+  border-color: transparent;
+  background: var(--primary-hover);
+  color: var(--primary-foreground);
+  filter: none;
+  box-shadow:
+    0 10px 22px -14px color-mix(in srgb, var(--primary) 62%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--white) 20%, transparent) inset;
+  transform: translateY(-1px);
+}
+
+.shortcut-recorder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.shortcut-recorder-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 162px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.shortcut-recorder-display {
+  width: 100%;
+  min-width: 112px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  outline: none;
+  background: var(--well);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.shortcut-recorder-display.is-disabled {
+  color: var(--faint-foreground);
+  font-weight: 400;
+}
+
+.shortcut-recorder-display:hover:not(.is-recording) {
+  background: var(--hover);
+}
+
+.shortcut-recorder-display:focus,
+.shortcut-recorder-display.is-recording {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: none;
+}
+
+.shortcut-recorder-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--faint-foreground);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 110ms ease, background-color 110ms ease, color 110ms ease;
+}
+
+.shortcut-recorder-control:hover .shortcut-recorder-clear,
+.shortcut-recorder-control:focus-within .shortcut-recorder-clear {
+  opacity: 1;
+}
+
+.shortcut-recorder-clear:hover {
+  background: var(--destructive-soft);
+  color: var(--destructive-text);
+}
+
+.shortcut-recorder-clear:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  opacity: 1;
+}
+
+.shortcut-recorder-status,
+.shortcut-recorder-hint {
+  flex-basis: 100%;
+  color: var(--faint-foreground);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.shortcut-recorder-status.is-error {
+  color: var(--destructive-text);
+}
+
+/* Popup positioners (shadcn Select / Menu / Combobox) must stay clickable inside the drag region. */
+html[data-window='launcher'] .hiven-ui-select-positioner {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+
+/* 旧的 cmd-item 基础覆盖已合并到上方主规则，此处保留最小不冲突声明 */
+.cmd-item {
+  border: none;
+  background: transparent;
+}
+
+.global-launcher-panel.palette-panel {
+  width: min(var(--launcher-panel-width), calc(100vw - 40px));
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-width: calc(100vw - 40px);
+  overflow: hidden;
+  font-family: var(--font-sans);
+  box-shadow: var(--shadow-window);
+}
+
+.quick-editor-command-layer {
+  --quick-editor-command-width: min(620px, calc(100vw - 40px));
+  /* Grow toward the editor bottom, leaving ~20% free below the panel. */
+  --quick-editor-command-max-height: 80%;
+  bottom: 28px;
+  pointer-events: none;
+  background: var(--scrim);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(12px, 3vh, 28px) 14px 0;
+  box-sizing: border-box;
+}
+
+.quick-editor-loading-skeleton {
+  height: 100%;
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.quick-editor-command-layer--detached {
+  --quick-editor-command-width: clamp(340px, 62vw, 660px);
+  --quick-editor-command-max-height: 80%;
+  padding-top: clamp(16px, 3.5vh, 32px);
+}
+
+.quick-editor-command-panel {
+  width: min(var(--quick-editor-command-width), calc(100vw - 28px));
+  max-height: var(--quick-editor-command-max-height);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  /* Keyboard focus is intentional for ↑↓/Space; never show a browser focus ring. */
+  outline: none;
+  box-shadow: var(--shadow-command-panel);
+}
+
+.quick-editor-command-panel:focus,
+.quick-editor-command-panel:focus-visible {
+  outline: none;
+}
+
+.flux-spatial-shell[data-theme='dark'] .quick-editor-command-panel,
+body[data-theme='dark'] .quick-editor-command-panel {
+  background: var(--popover);
+  border-color: var(--border);
+  box-shadow: var(--shadow-command-panel);
+}

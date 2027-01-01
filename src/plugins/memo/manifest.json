@@ -1,0 +1,17 @@
+{
+  "pluginId": "memo",
+  "displayName": "Memo",
+  "displayNameI18n": {
+    "zh": "备忘录"
+  },
+  "version": "1.0.13",
+  "capabilities": [
+    "surface",
+    "instant-suggestion"
+  ],
+  "permissions": [
+    "storage.private",
+    "clipboard.write",
+    "accessibility.paste"
+  ]
+}

@@ -1,0 +1,28 @@
+export default {
+  en: {
+    'title': 'Update',
+    'checkUpdate': 'Check for updates',
+    'checking': 'Checking...',
+    'available': 'New version {version} available',
+    'updateTo': 'Update to v{version}',
+    'noUpdate': 'You are on the latest version',
+    'downloading': 'Downloading update...',
+    'readyRestart': 'Update downloaded, restart to apply',
+    'restart': 'Restart now',
+    'error': 'Update check failed',
+    'builtinManagedByApp': 'Built-in features update with the app',
+  },
+  zh: {
+    'title': '更新',
+    'checkUpdate': '检查更新',
+    'checking': '检查中...',
+    'available': '发现新版本 {version}',
+    'updateTo': '更新到 v{version}',
+    'noUpdate': '已是最新版本',
+    'downloading': '正在下载更新...',
+    'readyRestart': '更新已下载，重启以生效',
+    'restart': '立即重启',
+    'error': '检查更新失败',
+    'builtinManagedByApp': '内置功能随应用升级',
+  },
+}

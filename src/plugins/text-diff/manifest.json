@@ -1,0 +1,18 @@
+{
+  "pluginId": "text-diff",
+  "displayName": "Text Diff",
+  "displayNameI18n": {
+    "zh": "文本对比"
+  },
+  "version": "3.6.23",
+  "capabilities": [
+    "command",
+    "surface"
+  ],
+  "permissions": [
+    "clipboard.read",
+    "clipboard.write",
+    "ai.use",
+    "accessibility.paste"
+  ]
+}

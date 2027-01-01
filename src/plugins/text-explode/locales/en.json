@@ -1,0 +1,14 @@
+{
+  "action.clear": "Clear",
+  "action.selectAll": "Select all",
+  "action.invert": "Invert",
+  "input.placeholder": "Text",
+  "input.clear": "Clear",
+  "canvas.label": "Fragments",
+  "canvas.linkGroup": "Link",
+  "selection.summary": "{selected}/{total}",
+  "preview.characters": "{count} chars",
+  "canvas.empty": "Enter text to split",
+  "canvas.hint": "Click fragments · drag to select · Shift to toggle",
+  "surface.title": "Text Explode"
+}

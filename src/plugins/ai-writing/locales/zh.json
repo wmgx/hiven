@@ -1,0 +1,21 @@
+{
+  "tool.title": "AI 摘要",
+  "tool.description": "用 AI 概括要点",
+  "param.points": "要点数",
+  "points.3": "最多 3 条",
+  "points.5": "最多 5 条",
+  "points.8": "最多 8 条",
+  "param.language": "输出语言",
+  "language.auto": "跟随原文",
+  "language.zh": "中文",
+  "language.en": "英文",
+  "error.input": "没有可摘要的文本",
+  "error.cancelled": "已取消摘要",
+  "error.unavailable": "AI 不可用",
+  "error.selection": "没有可用的服务商或模型",
+  "error.points": "要点数不受支持",
+  "error.incomplete": "生成中断，请重试",
+  "error.empty": "模型未返回摘要，请重试或换模型",
+  "error.binding": "输出来自其他服务商或模型，已拒绝",
+  "error.provider": "服务商未能完成摘要，请重试"
+}

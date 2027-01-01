@@ -1,0 +1,176 @@
+/* ── App hotkeys settings ───────────────────────────────────────────────── */
+.app-hotkeys-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: min(360px, 100%);
+  width: 100%;
+}
+.app-hotkeys-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+.app-hotkeys-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.app-hotkeys-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  transition: border-color 110ms ease, background-color 110ms ease;
+}
+.app-hotkeys-row.is-selected {
+  border-color: var(--border-strong);
+  background: var(--subtle);
+}
+.app-hotkeys-section-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.app-hotkeys-alias-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  max-width: 48%;
+  overflow: hidden;
+}
+.app-hotkeys-alias-chip {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--well);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.app-hotkeys-edit {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+}
+.app-hotkeys-edit:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+.app-hotkeys-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.app-hotkeys-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 560;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-hotkeys-acc {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+.app-hotkeys-remove {
+  border: none;
+  background: transparent;
+  color: var(--faint-foreground);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+}
+.app-hotkeys-remove:hover {
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 10%, transparent);
+}
+.app-hotkeys-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: var(--hairline) solid var(--border);
+}
+.app-hotkeys-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+}
+.app-hotkeys-field input {
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+.app-hotkeys-app-select {
+  width: 100%;
+}
+.app-hotkeys-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--subtle);
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 560;
+  cursor: pointer;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+.app-hotkeys-add-btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+.app-hotkeys-add-btn.is-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.app-hotkeys-add-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+.app-hotkeys-add-btn.is-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.app-hotkeys-add-btn.is-ghost:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.app-hotkeys-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.app-hotkeys-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--destructive);
+}

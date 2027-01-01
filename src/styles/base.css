@@ -1,0 +1,496 @@
+/* Non-retina: 0.5px borders can vanish; bump hairline to 1px. */
+@media (max-resolution: 1.5dppx) {
+  :root {
+    --hairline: 1px;
+  }
+}
+
+:root {
+  /* Retina hairline; non-retina falls back to 1px via media query above. */
+  --hairline: 0.5px;
+
+  /* ─── Spacing Scale (4px base) ─── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --launcher-list-max-height: calc(100vh / 3 - 100px);
+  --launcher-panel-max-height: calc(100vh / 3);
+  --launcher-panel-width: calc(100vw / 3);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Only --hiven-* aliases whose sources also live on :root belong here.
+   * The --hiven-color-* aliases must NOT — see the bridge rule below. */
+  --hiven-radius-sm: 4px;
+  --hiven-radius-md: 6px;
+  --hiven-radius-lg: 8px;
+  --hiven-font-ui: var(--font-sans);
+  --hiven-font-mono: var(--font-mono);
+  --hiven-space-1: 4px;
+  --hiven-space-2: 8px;
+  --hiven-space-3: 12px;
+  --hiven-space-4: 16px;
+}
+
+/* ─── Plugin-facing colour token bridge (--hiven-color-*) ───
+ *
+ * These MUST be declared on the elements that actually carry the theme
+ * (body / .flux-spatial-shell / .quick-editor-detached-window — see the
+ * [data-theme] blocks below), never on :root.
+ *
+ * A custom property's var() references are substituted on the element that
+ * *declares* it, not on the element that reads it. The --color-* theme tokens
+ * only exist from the theme carriers downwards, so declaring
+ * `--hiven-color-accent: var(--primary)` on :root made it resolve to the
+ * guaranteed-invalid value, which then inherited — as invalid — into the whole
+ * document. Every consumer without an explicit fallback silently became
+ * "invalid at computed-value time" and fell back to the property's initial
+ * value: `border: 1px solid var(--hiven-color-accent)` computed to
+ * `border-style: none`, i.e. no border painted at all, and
+ * `background: var(--hiven-color-accent)` computed to transparent.
+ */
+body,
+.flux-spatial-shell,
+.quick-editor-detached-window {
+  --hiven-color-bg-primary: var(--background);
+  --hiven-color-bg-secondary: var(--subtle);
+  --hiven-color-bg-tertiary: var(--secondary);
+  --hiven-color-text-primary: var(--foreground);
+  --hiven-color-text-secondary: var(--muted-foreground);
+  --hiven-color-text-tertiary: var(--faint-foreground);
+  --hiven-color-border: var(--border);
+  --hiven-color-accent: var(--primary);
+  --hiven-color-danger: var(--destructive);
+}
+
+.global-launcher-surface-shell,
+.global-launcher-host-surface-shell,
+.global-launcher-settings-shell {
+  animation: launcher-frame-in 80ms ease-out both;
+}
+
+.global-launcher-flow-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@keyframes launcher-frame-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* Dark theme launcher hover - subtle dark gray lift for clean simple style */
+.flux-spatial-shell[data-theme='dark'] .global-launcher-panel .cmd-item:hover,
+.flux-spatial-shell[data-theme='dark'] .palette-panel .cmd-item:hover {
+  background: var(--hover); /* 极轻深灰 hover，对应 light 的 surface-2，干净不脏 */
+}
+
+/* When moving cursor with keys (光标移动), the selected item should show the hover bg state in dark */
+.flux-spatial-shell[data-theme='dark'] .global-launcher-panel .cmd-item.selected,
+.flux-spatial-shell[data-theme='dark'] .palette-panel .cmd-item.selected {
+  background: var(--hover);
+}
+
+/* Raycast 风格列表覆盖（中性灰选中条 + 圆角高亮，右侧标签对齐，适合 launcher）
+   降低密度：增加垂直留白、字体已在上层放大，图标区稍大 */
+.global-launcher-panel .cmd-item {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  gap: 10px;
+}
+/* Prefer .l-row.sel rules below for Global Launcher contrast; keep soft fill for non-l-row lists. */
+.global-launcher-panel .cmd-item.selected:not(.l-row),
+.palette-panel .cmd-item.selected:not(.l-row) {
+  background: var(--primary-soft, var(--primary-soft));
+  border-radius: var(--radius-sm);
+}
+
+/* Launcher item titles: theme-aware, base leaned gray in light, selected pure/primary */
+.cmd-item .launcher-item-title {
+  color: var(--muted-foreground);
+}
+.launcher-kind-tag {
+  flex-shrink: 0;
+  min-width: 36px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--faint-foreground);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  text-align: center;
+}
+.cmd-item.selected .launcher-item-title,
+.cmd-item.highlight .launcher-item-title {
+  color: var(--foreground); /* selected: pure black in light, bright primary in dark */
+}
+/* Match highlight in launcher search results: crisp weight + ink tint, no highlighter boxes */
+.launcher-match-highlight {
+  background: transparent;
+  color: var(--primary-text);
+  font-weight: 600;
+}
+/* Pinyin badge: small inline indicator next to the kind tag */
+.launcher-pinyin-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  font-weight: 500;
+  background: var(--secondary);
+  color: var(--faint-foreground);
+  vertical-align: middle;
+}
+.global-launcher-result-row {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.global-launcher-result-row:hover,
+.global-launcher-result-row.is-selected {
+  background: var(--primary-soft);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* macOS-native selection: system highlight (follows the user's accent colour),
+     text keeps its own colour. Controls are not selectable, like AppKit chrome. */
+  ::selection {
+    background-color: Highlight;
+    color: inherit;
+  }
+
+  :is(button, label, kbd, [role='button'], [role='tab'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='switch']) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+html[data-window='launcher'],
+html[data-window='launcher'] body,
+html[data-window='launcher'] #root,
+html[data-window='plugin-surface'],
+html[data-window='plugin-surface'] body,
+html[data-window='plugin-surface'] #root,
+html[data-window='quick-editor'],
+html[data-window='quick-editor'] body,
+html[data-window='quick-editor'] #root {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* Shell must stay transparent or it paints a full-window black slab behind the rounded panel (= 大黑边). */
+html[data-window='launcher'] .flux-spatial-shell,
+html[data-window='launcher'] .launcher-window-shell,
+html[data-window='launcher'] .global-launcher-overlay,
+html[data-window='launcher'] .global-launcher-overlay.open {
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Browser validation keeps desktop geometry when DevTools narrows the viewport. */
+html[data-web-native-bridge='true'][data-window='launcher'],
+html[data-web-native-bridge='true'][data-window='launcher'] body,
+html[data-web-native-bridge='true'][data-window='launcher'] #root,
+html[data-web-native-bridge='true'][data-window='launcher'] .flux-spatial-shell,
+html[data-web-native-bridge='true'][data-window='launcher'] .launcher-window-shell,
+html[data-web-native-bridge='true'][data-window='launcher'] .global-launcher-overlay {
+  min-width: 944px;
+  overflow: auto;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.flux-spatial-shell {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.launcher-window-shell {
+  background: transparent;
+}
+
+.flux-spatial-shell :is(
+  input,
+  textarea,
+  select,
+  [contenteditable='true'],
+  pre,
+  code,
+  .monaco-editor,
+  .launcher-markdown,
+  .launcher-result-text,
+  [data-selectable]
+) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/*
+ * 控件类禁止文本选中（避免误选按钮文字等）。
+ * .no-select / [data-no-select] 是插件自定义交互区域（拖拽多选等）的官方逃生口——
+ * 必须显式覆盖子孙节点，否则会被上面 span:not(button span) 直接命中子级 span 抢走
+ * （同优先级下按源码顺序判负），逼着每个插件在自己每个 span 上重复补 data-no-select。
+ */
+.flux-spatial-shell :is(
+  button, [role="button"],
+  .drag-handle, [data-no-select], [data-no-select] *,
+  .icon, .no-select, .no-select *
+) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pane-status-close {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--faint-foreground);
+  cursor: pointer;
+  padding: 0;
+}
+
+.pane-status-close:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+/* ─── Scrollbar ───
+   Native overlay scrollbars are left alone. When the system shows legacy
+   always-visible bars (data-legacy-scrollbars, set in main.tsx), they become a
+   faint 4px thumb with no track. */
+[data-legacy-scrollbars] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-legacy-scrollbars] ::-webkit-scrollbar-track,
+[data-legacy-scrollbars] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-legacy-scrollbars] ::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+}
+
+[data-legacy-scrollbars] ::-webkit-scrollbar-thumb:hover,
+[data-legacy-scrollbars] ::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* ─── Spatial Component Primitives ─── */
+.btn,
+.scripts-btn,
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease-out-expo),
+    border-color 0.2s var(--ease-out-expo),
+    color 0.2s var(--ease-out-expo),
+    box-shadow 0.2s var(--ease-out-expo),
+    transform 0.1s ease;
+}
+
+.btn:hover,
+.scripts-btn:hover,
+.ft-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn:active,
+.scripts-btn:active,
+.ft-btn:active {
+  transform: scale(0.96);
+}
+
+.btn:disabled,
+.scripts-btn:disabled,
+.ft-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.ft-btn-sm {
+  height: 24px;
+  padding: 0 10px;
+  font-size: var(--text-xs);
+}
+
+.scripts-btn-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: var(--primary-foreground);
+}
+
+.scripts-btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 16px var(--primary-soft);
+}
+
+.ft-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.ft-btn-ghost:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
+  font-family: var(--font-sans);
+  border-radius: 0;
+}
+
+.cmd-item:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.cmd-item.selected,
+.cmd-item.highlight {
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+
+/* ─── Keyframes ─── */
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes running-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ─── Utility Classes ─── */
+.anim-dropdown {
+  animation: dropdown-in 0.15s ease;
+}
+.anim-running-pulse {
+  animation: running-pulse 0.8s ease-in-out infinite;
+}
+/* ─── Toast motion (M1) ─── */
+.hiven-toast {
+  transform: translateX(16px);
+  opacity: 0;
+  transition:
+    transform 200ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 200ms ease;
+}
+.hiven-toast.is-visible {
+  transform: translateX(0);
+  opacity: 1;
+}
+.hiven-toast.is-exiting {
+  transform: translateX(16px);
+  opacity: 0;
+}
+
+@keyframes plugin-settings-dialog-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes plugin-settings-dialog-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.plugin-settings-dialog-panel,
+.plugin-settings-dialog-backdrop {
+  animation: plugin-settings-dialog-in 140ms ease-out both;
+}
+
+.plugin-settings-dialog-panel.is-closing,
+.plugin-settings-dialog-backdrop.is-closing {
+  animation: plugin-settings-dialog-out 90ms ease-in both;
+  pointer-events: none;
+}

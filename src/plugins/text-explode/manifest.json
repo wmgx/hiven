@@ -1,0 +1,15 @@
+{
+  "pluginId": "text-explode",
+  "displayName": "Text Explode",
+  "displayNameI18n": {
+    "zh": "大爆炸"
+  },
+  "version": "1.0.27",
+  "capabilities": [
+    "ui"
+  ],
+  "permissions": [
+    "clipboard.write",
+    "accessibility.paste"
+  ]
+}

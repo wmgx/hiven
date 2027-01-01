@@ -1,0 +1,85 @@
+{
+  "version": 307,
+  "packages": [
+    {
+      "pluginId": "image-tools",
+      "dir": "image-tools",
+      "version": "1.0.21"
+    },
+    {
+      "pluginId": "csv",
+      "dir": "csv",
+      "version": "1.12.24"
+    },
+    {
+      "pluginId": "calculator",
+      "dir": "calculator",
+      "version": "1.9.20"
+    },
+    {
+      "pluginId": "date-time-assistant",
+      "dir": "date-time-assistant",
+      "version": "1.12.23"
+    },
+    {
+      "pluginId": "translate",
+      "dir": "translate",
+      "version": "1.0.61"
+    },
+    {
+      "pluginId": "ai-writing",
+      "dir": "ai-writing",
+      "version": "2.0.6"
+    },
+    {
+      "pluginId": "regex-tester",
+      "dir": "regex-tester",
+      "version": "1.4.24"
+    },
+    {
+      "pluginId": "text-diff",
+      "dir": "text-diff",
+      "version": "3.6.23"
+    },
+    {
+      "pluginId": "clipboard-history",
+      "dir": "clipboard-history",
+      "version": "2.1.52"
+    },
+    {
+      "pluginId": "web-open",
+      "dir": "web-open",
+      "version": "1.13.21"
+    },
+    {
+      "pluginId": "qr-code",
+      "dir": "qr-code",
+      "version": "1.0.37"
+    },
+    {
+      "pluginId": "random",
+      "dir": "random",
+      "version": "1.2.13"
+    },
+    {
+      "pluginId": "text-explode",
+      "dir": "text-explode",
+      "version": "1.0.27"
+    },
+    {
+      "pluginId": "text-tools",
+      "dir": "text-tools",
+      "version": "1.0.35"
+    },
+    {
+      "pluginId": "memo",
+      "dir": "memo",
+      "version": "1.0.13"
+    },
+    {
+      "pluginId": "currency-converter",
+      "dir": "currency-converter",
+      "version": "1.8.10"
+    }
+  ]
+}

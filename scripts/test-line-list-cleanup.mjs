@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+/** Important logic: exact text cleanup plus real bundled registry/controller. */
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+const values = new Map()
+const storage = {
+  getItem: (key) => values.get(key) ?? null,
+  setItem: (key, value) => { values.set(key, value) },
+  removeItem: (key) => { values.delete(key) },
+}
+globalThis.window = {
+  localStorage: storage, sessionStorage: storage,
+  addEventListener() {}, removeEventListener() {}, dispatchEvent() {},
+  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+}
+globalThis.localStorage = storage
+globalThis.sessionStorage = storage
+const originalInfo = console.info
+console.info = (...args) => { if (args[0] !== '[hiven:launcher-perf]') originalInfo(...args) }
+// Module loading only: no listening HTTP server, browser, or real user storage.
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' })
+try {
+  const { cleanLineList, removeBlankLines, trimLineWhitespace, dedupLines } = await vite.ssrLoadModule('/src/plugins/text-tools/line/core.ts')
+  const sample = '  Ada  \r\n\r\nAda\nada\r  Ada  \n \t\r\nZed'
+  const variants = [
+    { params: { trim: false, removeBlank: false, dedup: false }, expected: sample },
+    { params: { trim: false, removeBlank: false, dedup: true }, expected: '  Ada  \r\n\r\nAda\nada\r \t\r\nZed' },
+    { params: { trim: false, removeBlank: true, dedup: false }, expected: '  Ada  \r\nAda\nada\r  Ada  \nZed' },
+    { params: { trim: false, removeBlank: true, dedup: true }, expected: '  Ada  \r\nAda\nada\rZed' },
+    { params: { trim: true, removeBlank: false, dedup: false }, expected: 'Ada\r\n\r\nAda\nada\rAda\n\r\nZed' },
+    { params: { trim: true, removeBlank: false, dedup: true }, expected: 'Ada\r\n\r\nada\rZed' },
+    { params: { trim: true, removeBlank: true, dedup: false }, expected: 'Ada\r\nAda\nada\rAda\nZed' },
+    { params: { trim: true, removeBlank: true, dedup: true }, expected: 'Ada\r\nada\rZed' },
+  ]
+  for (const { params, expected } of variants) {
+    assert.equal(cleanLineList(sample, params), expected, `fixed order: ${JSON.stringify(params)}`)
+    assert.equal(cleanLineList('', params), '', 'empty input is stable in the pure algorithm')
+    assert.equal(cleanLineList(expected, params), expected, 'cleanup is idempotent')
+  }
+  assert.equal(cleanLineList(sample), variants[2].expected, 'default removes only blank rows, retaining spacing and duplicates')
+  const trimOnly = { trim: true, removeBlank: false, dedup: false }
+  const dedupOnly = { trim: false, removeBlank: false, dedup: true }
+  assert.equal(cleanLineList('\uFEFF\u00a0\u3000Ada \t Lovelace\u202f\u2003', trimOnly), 'Ada \t Lovelace', 'Unicode edge trim preserves inner whitespace')
+  assert.equal(cleanLineList('\u200bAda\u200b\n\u0085', trimOnly), '\u200bAda\u200b\n\u0085', 'zero-width space and NEXT LINE are not JS trim whitespace')
+  assert.equal(cleanLineList('A\u2028B\u2029C', trimOnly), 'A\u2028B\u2029C', 'only LF/CRLF/CR split records')
+  assert.equal(cleanLineList('é\ne\u0301\nÉ\né', dedupOnly), 'é\ne\u0301\nÉ', 'case and Unicode codepoints remain distinct; first occurrence wins')
+  assert.equal(cleanLineList('b\na\nb\nc\na', dedupOnly), 'b\na\nc', 'dedup never sorts')
+  assert.equal(cleanLineList('Ada\n\u00a0\u3000\r\nGrace'), 'Ada\nGrace', 'blank detection uses trim even when trim option is off')
+  assert.equal(cleanLineList(' \t\r\n\u00a0\r\u3000\n'), '', 'all removed rows become an empty string')
+
+  for (const newline of ['\n', '\r\n', '\r']) {
+    assert.equal(cleanLineList(` Ada ${newline}${newline}Grace${newline}`), ` Ada ${newline}Grace${newline}`, 'retained lines keep their separator and terminal newline')
+    assert.equal(cleanLineList(`Ada${newline}${newline}Grace`), `Ada${newline}Grace`, 'unterminated final line stays unterminated')
+    assert.equal(cleanLineList(`Ada${newline}  `), 'Ada', 'removing an unterminated last blank line also drops the previous separator')
+    assert.equal(cleanLineList(`Ada${newline}  ${newline}`), `Ada${newline}`, 'removing a terminated last blank keeps the retained line separator')
+    assert.equal(cleanLineList(`Ada${newline}Ada`, dedupOnly), 'Ada', 'deleting final unterminated duplicate does not leave a terminal newline')
+    assert.equal(cleanLineList(`Ada${newline}Ada${newline}`, dedupOnly), `Ada${newline}`, 'deleting final terminated duplicate retains a terminal newline')
+    assert.equal(cleanLineList(`${newline}${newline}`, dedupOnly), newline, 'one real blank row remains; trailing separator creates no phantom row')
+    assert.equal(cleanLineList(`Ada${newline}  `, trimOnly), `Ada${newline}`, 'trim-only preserves the final now-empty row, exposing its preceding separator')
+    assert.equal(cleanLineList(`Ada${newline}  ${newline} `, trimOnly), `Ada${newline}${newline}`, 'trim-only must not silently delete trailing empty rows')
+  }
+  assert.equal(cleanLineList('Ada\r\n \t\nGrace\rZed'), 'Ada\r\nGrace\rZed', 'deleting a middle row drops its separator, not its predecessor’s')
+  assert.equal(cleanLineList('Ada\r\n \t\n'), 'Ada\r\n', 'when last row is deleted, last retained row keeps its own separator rather than borrowing the input’s last separator')
+  assert.equal(cleanLineList('Ada\r\nAda\nGrace\rGrace\n', dedupOnly), 'Ada\r\nGrace\r', 'duplicates drop their own separators, including a different terminal separator')
+  assert.equal(cleanLineList('Ada\r \nGrace', trimOnly), 'Ada\r\n\nGrace', 'trimming an empty LF row after a lone CR cannot merge two separators into one')
+  assert.equal(cleanLineList('Ada\rGrace\rAda\r\n\nZed', dedupOnly), 'Ada\rGrace\r\n\nZed', 'dedup-induced CR plus empty LF adjacency retains both logical separators')
+  assert.equal(cleanLineList('Ada\r \n \nGrace', trimOnly), 'Ada\r\n\n\nGrace', 'consecutive newly empty rows remain distinct')
+  assert.equal(cleanLineList('Ada\r \n ', { trim: true, removeBlank: false, dedup: true }), 'Ada\r', 'repair runs after dropping an unneeded final separator, avoiding unnecessary normalization')
+  assert.equal(cleanLineList('Ada\r\n\nGrace', trimOnly), 'Ada\r\n\nGrace', 'collision repair is stable on repeated cleanup')
+  const untouched = '\r\n\uFEFF\u0000 \t\nAda\rAda\n'
+  assert.equal(cleanLineList(untouched, variants[0].params), untouched, 'all-off is exact identity including control characters and mixed separators')
+  assert.equal(cleanLineList('Ada\r\n'.repeat(20_000), { dedup: true }), 'Ada\r\n', 'large repeated lists retain the first line and delimiter')
+
+  // Single-step tools split on LF/CRLF and keep the trailing newline.
+  assert.equal(removeBlankLines(' A \r\n\r\nA\n'), ' A \r\nA\n')
+  assert.equal(trimLineWhitespace(' A \r\n A \n'), 'A\r\nA\n')
+  assert.equal(dedupLines('A\r\nA\nA', false), 'A')
+
+  const { registerBundledPluginPackages } = await vite.ssrLoadModule('/src/workspace/bundledPluginLoader.ts')
+  const { pluginRegistry } = await vite.ssrLoadModule('/src/workspace/pluginRegistry.ts')
+  const { collectStaticCandidates } = await vite.ssrLoadModule('/src/workspace/launcher/registry.ts')
+  const { LauncherController } = await vite.ssrLoadModule('/src/workspace/launcher/controller.ts')
+  const { getHostOutputIntent } = await vite.ssrLoadModule('/src/workspace/launcher/output.ts')
+  const { makePluginT } = await vite.ssrLoadModule('/src/i18n/pluginI18nRegistry.ts')
+  const { createGlobalLauncherPluginApi } = await vite.ssrLoadModule('/src/launcher/clipboard/globalLauncherApi.ts')
+  const { consumePendingObjectBlock } = await vite.ssrLoadModule('/src/launcher/clipboard/pendingObjectBlock.ts')
+  registerBundledPluginPackages()
+  const key = 'plugin:text-tools:tool:line-tools.clean-list'
+  const item = collectStaticCandidates('global-launcher').find((candidate) => candidate.systemKey === key)
+  assert.ok(item, 'actual bundled package registers the new global tool')
+  assert.deepEqual(item.actionPolicy, { effect: 'pure' })
+  assert.equal(item.requireParamSelection, true)
+  assert.equal(item.display.title, 'Clean Line List')
+  assert.equal(item.display.titleI18n.zh, '清理行列表')
+  assert.deepEqual(item.defaultParams, variants[2].params)
+  assert.deepEqual(item.params.map(({ key, type, default: value }) => [key, type, value]), [
+    ['trim', 'boolean', false], ['removeBlank', 'boolean', true], ['dedup', 'boolean', false],
+  ])
+  for (const param of item.params) {
+    assert.ok(param.label && param.labelI18n.zh, 'all parameter labels are localized')
+    assert.notEqual(param.label, param.labelI18n.zh)
+    assert.ok(!param.label.startsWith('param.'), 'locale keys are resolved by the actual loader')
+  }
+  assert.ok(collectStaticCandidates('quick-editor-command').some((candidate) => candidate.systemKey === key), 'editor route remains available')
+  assert.ok(collectStaticCandidates('quick-editor-command').some((candidate) => candidate.systemKey === key), 'quick editor route remains available')
+  const registeredTools = pluginRegistry.getPluginDefinition('text-tools', 'production').tools
+  assert.ok(registeredTools.filter((tool) => !['line-tools.clean-list', 'line-tools.extract-list', 'paths.convert'].includes(tool.id)).every((tool) => !tool.requireParamSelection), 'existing text tools retain their optional parameter behavior')
+
+  const deliveries = []
+  let hiddenReads = 0
+  let closeCount = 0
+  let returnCount = 0
+  const hostReturn = createGlobalLauncherPluginApi({}).returnToLauncher
+  const api = {
+    getSelectionText() { hiddenReads++; throw new Error('Unexpected selection read') },
+    getActiveText() { hiddenReads++; throw new Error('Unexpected editor read') },
+    getClipboardText() { hiddenReads++; throw new Error('Unexpected clipboard read') },
+    async copyText(text) { deliveries.push(['copy', text]) },
+    async returnToLauncher(text) {
+      deliveries.push(['return-to-launcher', text])
+      await hostReturn(text)
+      const block = consumePendingObjectBlock()
+      assert.equal(block.source, 'tool-result')
+      assert.equal(block.payloadText, text, 'actual return bridge preserves output, including empty strings')
+    },
+    async pasteToForegroundApp() { throw new Error('Unexpected paste') },
+  }
+  const beforeDefault = deliveries.length
+  const direct = await item.execute({ surfaceId: 'global-launcher', input: { text: sample }, api, locale: 'en', t: makePluginT('text-tools', 'en') })
+  assert.equal(direct.output.choices[0].preview, variants[2].expected, 'real default execution matches the documented defaults')
+  assert.equal(deliveries.length, beforeDefault, 'default execution only previews')
+
+  assert.equal(hiddenReads, 0, 'default execution never reads editor, selection, clipboard, or foreground text')
+
+  const editorWrites = []
+  const editorResult = await item.executeWithParams({
+    surfaceId: 'quick-editor-command', locale: 'en', t: makePluginT('text-tools', 'en'),
+    api: { getSelectionText: () => '', getActiveText: () => sample, replaceActiveText: async (text) => { editorWrites.push(text) } },
+  }, variants[7].params)
+  assert.deepEqual(editorResult, { ok: true })
+  assert.deepEqual(editorWrites, [variants[7].expected], 'editor execution retains the existing direct replace route')
+
+  console.log('line-list-cleanup: pure text cases, all 8 parameter combinations, actual registry and default execution passed')
+} finally {
+  console.info = originalInfo
+  await vite.close()
+}

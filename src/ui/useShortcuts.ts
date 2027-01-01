@@ -1,0 +1,36 @@
+import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+import { finishImeComposition, shouldIgnoreImeKeyDown, startImeComposition } from '../utils/imeKeyboard'
+import { shortcutKey, shortcutYieldsToSelection } from './surfaceActions'
+
+/**
+ * A key like "mod+shift+c", "enter", "alt+arrowup". `mod` is ⌘ on macOS and Ctrl elsewhere.
+ * A handler returning false lets the key through (no preventDefault).
+ */
+export type ShortcutMap = Record<string, (event: KeyboardEvent) => void | boolean>
+
+/**
+ * Surface-level key bindings for plugins: IME composition never triggers them,
+ * and mod+c yields to a real text selection. Spread `handlers` on the surface root.
+ */
+export function useShortcuts(map: ShortcutMap) {
+  const composing = useRef(false)
+  const latest = useRef(map)
+  useLayoutEffect(() => {
+    latest.current = map
+  })
+  const handlers = {
+    onCompositionStart: () => startImeComposition(composing),
+    onCompositionEnd: () => finishImeComposition(composing),
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.defaultPrevented || shouldIgnoreImeKeyDown(event, composing)) return
+      const key = shortcutKey(event)
+      const handler = latest.current[key]
+      if (!handler) return
+      if (shortcutYieldsToSelection(event, key)) return
+      if (handler(event) === false) return
+      event.preventDefault()
+      event.stopPropagation()
+    },
+  }
+  return { composingRef: composing, handlers }
+}

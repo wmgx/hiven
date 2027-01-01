@@ -1,0 +1,18 @@
+{
+  "pluginId": "web-open",
+  "displayName": "Browser",
+  "displayNameI18n": {
+    "zh": "浏览器"
+  },
+  "version": "1.13.21",
+  "capabilities": [
+    "settings",
+    "background"
+  ],
+  "permissions": [
+    "storage.private",
+    "storage.blob",
+    "network.request",
+    "clipboard.write"
+  ]
+}

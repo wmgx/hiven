@@ -1,0 +1,18 @@
+{
+  "pluginId": "qr-code",
+  "displayName": "QR Code",
+  "displayNameI18n": {
+    "zh": "二维码"
+  },
+  "version": "1.0.37",
+  "capabilities": [
+    "surface"
+  ],
+  "permissions": [
+    "clipboard.read",
+    "clipboard.write",
+    "clipboard.image",
+    "accessibility.paste",
+    "storage.blob"
+  ]
+}

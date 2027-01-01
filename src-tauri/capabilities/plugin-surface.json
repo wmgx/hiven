@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "plugin-surface",
+  "description": "Minimal window permissions for hosted plugin-surface windows (no app theme override or native file picker).",
+  "windows": [
+    "plugin-surface:*"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
+    "core:window:allow-close",
+    "core:window:allow-set-title",
+    "core:window:allow-set-position",
+    "core:window:allow-set-size",
+    "core:window:allow-center"
+  ]
+}

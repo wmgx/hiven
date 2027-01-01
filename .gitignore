@@ -1,0 +1,56 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Rust/Tauri build artifacts
+src-tauri/target/
+
+# Local runtime native libs (symlinked at runtime by aha_ipc_native)
+src-tauri/*.dylib
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Temp files
+temp/
+scripts/sandbox/__pycache__/
+
+# Worktrees
+.worktrees/
+
+# Local agent state
+.omc/
+.agents/
+.claude/
+.trae/
+.codegraph/
+.impeccable/
+.uploads/
+CLAUDE-FABLE-*-simplified.md
+
+# Local design drafts
+hiven-editor-focused-draft/
+hiven-interactive-redesign-draft/
+hiven-interactive-redesign/
+.ccteam/
+
+# Internal design notes stay on this machine
+doc/

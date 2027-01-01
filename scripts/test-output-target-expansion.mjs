@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * Output Target Expansion — Phase R3 behavior + UI contract test
+ *
+ * Verifies:
+ *  - actionExecutor copy / open-editor targets pass the text through unchanged
+ *  - getActionOutputTargets returns default + alternatives
+ */
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
+import ts from 'typescript'
+
+function transpileAndRun(path, globals = {}) {
+  let src = readFileSync(path, 'utf8')
+  src = src.replace(/import[\s\S]*?from\s*['"][^'"]+['"];?\n/g, '')
+  const out = ts.transpileModule(src, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2023, esModuleInterop: true },
+  }).outputText
+  const moduleExports = {}
+  const sandbox = { exports: moduleExports, module: { exports: moduleExports }, console, Date, JSON, ...globals }
+  vm.runInNewContext(out, sandbox)
+  return sandbox.module.exports
+}
+
+const materialText = transpileAndRun('src/launcher/clipboard/currentMaterial.ts')
+const currentTextSupport = transpileAndRun('src/launcher/clipboard/currentTextDelivery.ts', materialText)
+const executor = transpileAndRun('src/launcher/clipboard/actionExecutor.ts', {
+  ...currentTextSupport,
+})
+
+// ─── getActionOutputTargets ────────────────────────────────────────────────────
+const jsonAction = {
+  id: 'format-clipboard-json',
+  title: 'Format Clipboard JSON',
+  titleZh: '格式化剪贴板 JSON',
+  pluginId: 'json-tools',
+  defaultOutput: 'copy',
+  alternativeOutputs: ['open-editor'],
+}
+const targets = executor.getActionOutputTargets(jsonAction)
+assert.deepEqual(JSON.parse(JSON.stringify(targets)), ['copy', 'open-editor'], 'should return default + alternatives')
+
+// ─── executeRecommendedAction: copy target hands the block text over unchanged ─
+let copiedText = ''
+const handlers = {
+  copyText: async (text) => { copiedText = text },
+  openInEditor: async () => {},
+  openPluginSurface: async () => {},
+}
+const copyResult = await executor.executeRecommendedAction(
+  { block: { preview: '{"a":1,"b":2}', source: 'clipboard', kind: 'json' }, action: jsonAction, target: 'copy' },
+  handlers,
+)
+assert.equal(copyResult.ok, true)
+assert.equal(copiedText, '{"a":1,"b":2}', 'copy target must not rewrite the text')
+
+// ─── executeRecommendedAction: open editor ─────────────────────────────────────
+let editorText = ''
+let editorTitle = ''
+const handlers2 = {
+  ...handlers,
+  openInEditor: async (text, opts) => { editorText = text; editorTitle = opts?.title ?? '' },
+}
+const result3 = await executor.executeRecommendedAction(
+  { block: { preview: 'hello world' }, action: { id: 'open-clipboard-editor', titleZh: '打开到编辑器', defaultOutput: 'open-editor' }, target: 'open-editor' },
+  handlers2,
+)
+assert.equal(result3.ok, true)
+assert.equal(editorText, 'hello world')
+assert.equal(editorTitle, '打开到编辑器')
+
+console.log('output target expansion Phase R3 checks passed')

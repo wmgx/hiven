@@ -1,0 +1,21 @@
+{
+  "tool.title": "AI Summary",
+  "tool.description": "Summarize the key points with AI",
+  "param.points": "Points",
+  "points.3": "At most 3",
+  "points.5": "At most 5",
+  "points.8": "At most 8",
+  "param.language": "Language",
+  "language.auto": "Match source",
+  "language.zh": "Chinese",
+  "language.en": "English",
+  "error.input": "No text to summarize",
+  "error.cancelled": "Summary cancelled",
+  "error.unavailable": "AI is unavailable",
+  "error.selection": "No provider or model is available",
+  "error.points": "Unsupported number of points",
+  "error.incomplete": "Generation was interrupted. Try again",
+  "error.empty": "The model returned no summary. Try again or switch models",
+  "error.binding": "Output came from another provider or model and was rejected",
+  "error.provider": "The provider could not finish the summary. Try again"
+}

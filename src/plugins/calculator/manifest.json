@@ -1,0 +1,18 @@
+{
+  "pluginId": "calculator",
+  "displayName": "Calculator",
+  "displayNameI18n": {
+    "zh": "计算器"
+  },
+  "version": "1.9.20",
+  "capabilities": [
+    "command",
+    "instant-suggestion",
+    "surface"
+  ],
+  "permissions": [
+    "storage.private",
+    "clipboard.write",
+    "accessibility.paste"
+  ]
+}
