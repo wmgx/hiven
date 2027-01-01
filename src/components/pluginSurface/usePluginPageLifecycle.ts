@@ -46,10 +46,11 @@ export function useLiftOnKeep(frameRef: RefObject<HTMLElement | null>) {
 export function useReportFirstFrame() {
   useEffect(() => {
     const report = () => {
-      // The first callback runs before its own frame is drawn, the second after it.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      // The callback runs just before its frame is drawn, the next task after it. Do not
+      // wait for a second frame: WebKit can hold it back for ~500ms in a window just shown.
+      requestAnimationFrame(() => window.setTimeout(() => {
         void invoke('plugin_page_painted').catch((error) => console.warn('[hiven] Could not report the first frame:', error))
-      }))
+      }, 0))
     }
     window.addEventListener('hiven:report-first-frame', report)
     return () => window.removeEventListener('hiven:report-first-frame', report)

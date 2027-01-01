@@ -40,7 +40,8 @@ const RETURN_WINDOW: Duration = Duration::from_secs(20);
 const FIRST_FRAME_TIMEOUT: Duration = Duration::from_millis(400);
 /// Answered by `useReportFirstFrame` with `plugin_page_painted`.
 const REPORT_PAINTED_SCRIPT: &str = "window.dispatchEvent(new Event('hiven:report-first-frame'))";
-const PAGE_DESTROY_TIMEOUT_MS: u64 = 120_000;
+/// A loaded page reopens in milliseconds; loading it again takes 200 to 700 ms.
+const PAGE_DESTROY_TIMEOUT_MS: u64 = 600_000;
 
 #[derive(Default)]
 struct Pages {
@@ -188,7 +189,12 @@ pub(crate) fn plugin_page_painted(caller: tauri::WebviewWindow) -> Result<(), St
 
 /// Returns once the page has drawn, or after a short limit.
 pub(crate) async fn wait_for_first_frame(window: &tauri::WebviewWindow) {
-    wait_for_report(window.label(), FIRST_FRAME_TIMEOUT, || window.eval(REPORT_PAINTED_SCRIPT).is_ok()).await;
+    let started_at = Instant::now();
+    let painted = wait_for_report(window.label(), FIRST_FRAME_TIMEOUT, || {
+        window.eval(REPORT_PAINTED_SCRIPT).is_ok()
+    })
+    .await;
+    log_launcher_perf("native:window.first-frame", started_at, format!("painted={painted}"));
 }
 
 /// Run `request`, then wait for that window to call `plugin_page_painted`.
