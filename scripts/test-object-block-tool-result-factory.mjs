@@ -5,7 +5,7 @@
  * Regression test for createToolResultObjectBlock (src/launcher/clipboard/objectBlock.ts),
  * the factory that turns a launcher tool's text result (e.g. calculator "求和") into an
  * Object Block so it can be handed back to Global Launcher instead of vanishing into a
- * detached Quick Editor window. See doc/2026-07-20-launcher-text-result-secondary-actions-redesign.md.
+ * detached Quick Editor window. See doc/history/2026-07-launcher-intelligence/2026-07-20-launcher-text-result-secondary-actions-redesign.md.
  *
  * Loads the REAL production chain (objectBlock.ts -> clipboardSnapshot.ts -> detectContent.ts)
  * via ts.transpileModule + vm, same pattern as scripts/test-launcher-registry.mjs.

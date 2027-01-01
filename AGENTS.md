@@ -5,7 +5,7 @@
 ## 语言与产物
 
 - 默认使用中文回复和写文档。
-- 文档放在 `doc/`（已忽略，只留在本机，不提交）。
+- 文档放在 `doc/`（已忽略，不提交到本仓库）：现行规范放 `doc/current/`，迭代历史按阶段放 `doc/history/`，入口是 `doc/INDEX.md`。
 - 临时文件放在 `temp/`，任务结束后删除无保留价值的中间文件。
 
 ## 产品方向（2026-10-17 用户拍板）
@@ -86,7 +86,7 @@ kits -> 不依赖 workspace/framework，也不依赖 plugins
 相关决策文档：
 
 ```text
-doc/diff-plugin-boundary-decision.md
+doc/current/diff-plugin-boundary-decision.md
 ```
 
 ## 插件目录与协议
@@ -208,4 +208,4 @@ DevTools：`window.__hivenLauncherPerf.opens()` / `.dump()` / `.logPath()`。
 
 契约：`npm run test:launcher-perf-report`（报告解析）。
 
-文档：`doc/launcher-perf-telemetry.md`。
+文档：`doc/current/launcher-perf-telemetry.md`。

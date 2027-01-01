@@ -515,7 +515,7 @@ for (const file of walk(srcDir)) {
   }
 }
 
-// ─── Style tokens (doc/redesign/03-roadmap.md V1) ──────────────────────────────
+// ─── Style tokens (doc/history/2026-10-redesign/03-roadmap.md V1) ──────────────────────────────
 const STYLE_CEILINGS = { hex: 0, rgb: 0, smallFont: 0, important: 97, uppercase: 0 }
 const indexCssLines = read(join(srcDir, 'index.css')).split('\n').length
 if (indexCssLines > 50) {

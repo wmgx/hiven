@@ -1,5 +1,5 @@
 /**
- * Desktop Target protocol (see doc/2026-07-19-desktop-target-provider-design.md).
+ * Desktop Target protocol (see doc/history/2026-07-launcher-intelligence/2026-07-19-desktop-target-provider-design.md).
  * Primary navigation targets only in the first-party registry.
  */
 
