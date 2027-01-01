@@ -314,19 +314,6 @@ jobs:
             }
           '
 
-      - name: Report macOS notarization mode
-        if: contains(matrix.target, 'apple')
-        env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          if [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
-            echo "Apple notarization secrets detected; Tauri will notarize and staple the macOS bundle."
-          else
-            echo "Apple notarization secrets not configured; proceeding with signed (non-notarized) macOS bundle."
-          fi
-
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0.6
         env:
@@ -337,10 +324,8 @@ jobs:
           # CI 的 Import macOS signing certificate 步骤强制校验此 secret；若在本地未设置该环境变量，
           # Tauri 将回退读取 tauri.conf.json 的 bundle.macOS.signingIdentity ("Hiven")。
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          # Optional Apple notarization (automatically enabled when all three secrets are set).
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # No APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID here: the certificate is self-signed, and
+          # Tauri attempts notarization whenever they are present, even when empty.
         with:
           tauriScript: npx tauri
           args: --target ${{ matrix.target }}
