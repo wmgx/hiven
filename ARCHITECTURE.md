@@ -26,7 +26,7 @@
 3. ui-foundation        语义设计 Token（`src/styles/theme.css` + 模块化 `src/styles/*`，零 #hex / rgb / <12px / uppercase 泄漏）+ `src/components/ui/*`（`HostModal`）+ 宿主内部原语 `src/ui/*` + 插件契约 `@hiven/plugin-ui`（宿主代码不反向依赖 `src/plugin-ui.tsx`）
 4. host-runtime         `src/workspace/`（`pluginRegistry`、`pluginRuntime` + `pluginPackageLoader`、`pluginClipboard` + `pluginClipboardWatcher`、`editor/` Monaco 生命周期、`ai/textStream.ts` 统一 AI 文本流、`pluginStorage` 含 `savePngBytes`、`crossWindowPersist.ts` 统一跨窗持久化、权限、埋点）
 5. launcher-domain      `src/launcher/` + `src/surfaces/`（排序、命令控制器、`display.ts` 统一本地化投影含 `resolveDisplayKindLabel`、共享结果编辑器、`SettingsContent` / `PluginsContent` / `PluginSettingsSchemaRenderer` / `PluginSurfaceRenderer` 模块化视图）
-6. plugins              19 个内置目录包插件（全员 kebab-case、入口 <= 305 行、统一 `lazySurface()` 与 `locales/*.json` 双语词表、声明式 `keepOpenOnPaste` 等能力）
+6. plugins              16 个内置目录包插件（全员 kebab-case、入口 <= 305 行、统一 `lazySurface()` 与 `locales/*.json` 双语词表、声明式 `keepOpenOnPaste` 等能力）
 7. native-backend       Tauri v2 Rust 模块群（`ipc_guard`, `macos_ffi`, `launcher_window`, `surface_windows`, `paste_handoff`, `rotating_log`, `macos_panel`, `hotkeys`, `desktop_bridge/{commands,tests}`, `plugin_storage/{mod,db,kv,usage,blob}`, `ai_openai`, …；`lib.rs` <= 600 行）
 ```
 

@@ -4,6 +4,21 @@
 
 交互参考 Raycast / Alfred，不同在于：hiven 先看你**当下手上是什么、正在做什么**，再决定给你什么。
 
+<p align="center"><img src="assets/screenshots/launcher.png" width="640" alt="在 launcher 中搜索「文本」，列出文本对比、行排序等工具"></p>
+
+| 剪贴板历史 | 文本对比 |
+|---|---|
+| ![剪贴板历史：左侧列表，右侧预览](assets/screenshots/clipboard-history.png) | ![文本对比：两栏显示差异](assets/screenshots/text-diff.png) |
+
+## 安装
+
+1. 在 [Releases](https://github.com/wmgx/hiven/releases/latest) 下载安装包：Apple 芯片选 `aarch64.dmg`，Intel 选 `x64.dmg`。
+2. 打开 dmg，把 Hiven 拖进「应用程序」。
+3. 首次打开如果被 macOS 拦下，到「系统设置 → 隐私与安全性」中允许打开。应用使用自签名证书，未经 Apple 公证。
+4. 按 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Space</kbd> 唤起，快捷键可在设置中修改。
+
+自动粘贴、切换窗口和搜索前台应用菜单需要「辅助功能」权限；不授权时，结果会改为复制到剪贴板。后续版本可在应用内更新。
+
 ## 「懂你」从哪里来
 
 | 来源 | 含义 |
@@ -40,16 +55,16 @@
 - **内容处理** — 编解码、格式化、JSON/CSV/YAML、行工具、正则、Hash、文本对比（含集合模式）、共享结果编辑器（支持语法高亮与编辑后交付）
 - **剪贴板历史** — 后台记录、图片 Vision OCR 入库搜索、历史项回到 launcher 继续处理
 - **备忘录与浏览器** — 随手记备忘录；打开网址、站点搜索、浏览器标签与历史
-- **AI** — 翻译、摘要、Diff 解释、正则生成；支持 Codex、xAI、Ollama
+- **AI** — 翻译、摘要、Diff 解释、正则生成；可配置多个 OpenAI 兼容服务（自填地址与 API Key）
 - **快捷编辑器** — Monaco 编辑器，支持多草稿拆分、⌘K 命令面板与 detach
-- **插件** — 能力以插件目录交付；中英 i18n；内置 19 个官方插件
+- **插件** — 能力以插件目录交付；中英 i18n；内置 16 个官方插件
 
 ## 明确不做
 
 - 工作流 / 自动化编排
 - 文件全局搜索
 - 第三方插件分发与市场（插件能力保留，暂不开放）
-- Windows / Linux 正式支持（当前只面向 macOS）
+- Windows / Linux 支持（只面向 macOS）
 - 截图标注、窗口布局管理、云同步账号
 - 把 host 做成 code-review IDE
 
@@ -83,7 +98,7 @@ npm run test:quality-gate
 
 ## 构建
 
-先安装前端依赖（`npm ci`）。原生构建还需要 Rust/Cargo 和对应系统的构建依赖，例如 Linux 的 GTK / WebKitGTK 开发库；按 [Tauri v2 环境准备](https://v2.tauri.app/start/prerequisites/) 配置当前平台，不以某次构建环境的版本作为项目最低版本承诺。
+先安装前端依赖（`npm ci`）。原生构建还需要 Rust/Cargo 和 Xcode Command Line Tools，见 [Tauri v2 环境准备](https://v2.tauri.app/start/prerequisites/)。
 
 ### 前端产物
 
@@ -100,7 +115,7 @@ npm run build:desktop:native        # release
 npm run build:desktop:native:debug  # debug
 ```
 
-两者均由 Tauri 先执行前端构建，再编译当前主机平台的原生程序；`--no-bundle` 跳过应用包、安装包与更新包生成。不会自动启动应用，也不会替其他操作系统交叉编译。
+两者均由 Tauri 先执行前端构建，再编译原生程序；`--no-bundle` 跳过应用包、安装包与更新包生成，也不会自动启动应用。
 
 默认产物为 `src-tauri/target/release/hiven` 或 `src-tauri/target/debug/hiven`；设置了 `CARGO_TARGET_DIR` 等 Cargo 配置时，以构建日志中的产物路径为准。
 
@@ -117,7 +132,7 @@ npm run build:desktop:debug
 
 ### 验证范围
 
-原生构建通过只说明当前主机的编译与链接成功，不代表 GUI、全局快捷键、系统托盘、前台应用交互或全部平台已经验收。这些运行行为需要在对应桌面系统中另行验证。Linux 当前不支持模拟粘贴回前台应用，不能以构建成功视为该能力可用。
+原生构建通过只说明编译与链接成功，不代表 GUI、全局快捷键、系统托盘或前台应用交互已经验收，这些需要在桌面端另行验证。
 
 ## 文档
 
